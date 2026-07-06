@@ -79,23 +79,43 @@ function renderPips(value) {
 }
 
 function renderDicePicker() {
+  if (state.players?.length <= 2) {
+    return renderDicePickerColumns();
+  }
   return `
     <div class="dice-picker">
       ${state.dice.map((current, rowIdx) => `
         <div class="dice-pick-row">
           <span class="dice-pick-label">${rowIdx + 1}</span>
           <div class="dice-pick-options">
-            ${[1, 2, 3, 4, 5, 6].map((val) => `
-              <button type="button"
-                class="die-mini${current === val ? ' selected' : ''}"
-                data-die-idx="${rowIdx}"
-                data-die-val="${val}"
-                aria-label="${t(state.lang, 'dieRow').replace('{n}', rowIdx + 1)}: ${val}"
-                aria-pressed="${current === val}">
-                ${renderPips(val)}
-              </button>
-            `).join('')}
+            ${[1, 2, 3, 4, 5, 6].map((val) => renderDieButton(rowIdx, val, current === val)).join('')}
           </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderDieButton(idx, val, selected) {
+  return `
+    <button type="button"
+      class="die-mini${selected ? ' selected' : ''}"
+      data-die-idx="${idx}"
+      data-die-val="${val}"
+      aria-label="${t(state.lang, 'dieRow').replace('{n}', idx + 1)}: ${val}"
+      aria-pressed="${selected}">
+      ${renderPips(val)}
+    </button>
+  `;
+}
+
+function renderDicePickerColumns() {
+  return `
+    <div class="dice-picker-cols">
+      ${state.dice.map((current, colIdx) => `
+        <div class="dice-col">
+          <span class="dice-col-label">${colIdx + 1}</span>
+          ${[1, 2, 3, 4, 5, 6].map((val) => renderDieButton(colIdx, val, current === val)).join('')}
         </div>
       `).join('')}
     </div>
@@ -224,7 +244,9 @@ function renderScoreboard() {
       <div class="player-tabs player-tabs-readonly player-tabs-scoreboard">
         ${state.players.map((p, i) => `
           <span class="player-tab ${i === activePlayerIndex ? 'active' : ''}">
-            ${escapeHtml(p.name)} ${filledCount(p)}/13
+            ${escapeHtml(p.name)}
+            ${state.players.length <= 2 ? `<strong class="player-total">${grandTotal(p)}</strong>` : ''}
+            <span class="player-progress">${filledCount(p)}/13</span>
           </span>
         `).join('')}
       </div>
@@ -247,13 +269,12 @@ function renderScoreboard() {
   `;
 }
 
-function renderPlayPanel() {
-  const player = state.players[activePlayerIndex];
+function buildCategoryButtons(player) {
   const categories = getAvailableCategories(player, state.dice);
   const best = getBestCategory(categories);
   const joker = isJokerSituation(player, state.dice);
 
-  const categoryButtons = categories.map((item) => {
+  const html = categories.map((item) => {
     const selected = state.selectedCategory === item.category;
     const classes = [
       'category-btn',
@@ -277,6 +298,37 @@ function renderPlayPanel() {
       </button>
     `;
   }).join('');
+
+  return { html, joker };
+}
+
+function renderDicePanel() {
+  return `
+    <div class="panel dice-panel">
+      <p class="panel-title panel-title-tight">${t(state.lang, 'enterDice')}</p>
+      ${renderDicePickerColumns()}
+    </div>
+  `;
+}
+
+function renderCategoryPanel(categoryButtons, joker) {
+  return `
+    <div class="panel cat-panel">
+      <p class="panel-title panel-title-tight">${t(state.lang, 'pickCategory')}</p>
+      <div class="category-list">${categoryButtons || `<p class="empty-hint">—</p>`}</div>
+      ${joker ? `<p class="joker-hint">${t(state.lang, 'jokerHint')}</p>` : ''}
+      <div class="confirm-row">
+        <button type="button" class="btn btn-primary" id="btn-confirm" ${!state.selectedCategory ? 'disabled' : ''}>
+          ${t(state.lang, 'confirm')}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPlayPanel() {
+  const player = state.players[activePlayerIndex];
+  const { html: categoryButtons, joker } = buildCategoryButtons(player);
 
   return `
     <div class="panel play-panel">
@@ -363,12 +415,20 @@ function render() {
     app.className = 'app app-game';
     app.dataset.players = String(state.players.length);
     const endOverlay = isGameComplete(state.players) ? renderEndGame() : '';
-    app.innerHTML = renderHeader(true) + `
-      <div class="game-layout">
-        ${renderScoreboard()}
-        ${renderPlayPanel()}
-      </div>
-    ` + endOverlay + renderConfirmModal();
+    const player = state.players[activePlayerIndex];
+    const { html: categoryButtons, joker } = buildCategoryButtons(player);
+    const duo = state.players.length <= 2;
+    const layout = duo
+      ? `<div class="game-layout game-layout-duo">
+          ${renderScoreboard()}
+          ${renderDicePanel()}
+          ${renderCategoryPanel(categoryButtons, joker)}
+        </div>`
+      : `<div class="game-layout">
+          ${renderScoreboard()}
+          ${renderPlayPanel()}
+        </div>`;
+    app.innerHTML = renderHeader(true) + layout + endOverlay + renderConfirmModal();
 
     if (isGameComplete(state.players) && state.showEndCelebration !== false) {
       spawnConfetti();

@@ -167,6 +167,74 @@ button, .die-mini, .category-btn, .btn, input {
   grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
   gap: 6px;
   overflow: hidden;
+  align-items: stretch;
+}
+
+/* 2-player: scoreboard | dice | categories */
+.game-layout-duo {
+  grid-template-columns: minmax(210px, 23%) minmax(130px, 14%) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.game-layout-duo .scoreboard-wrap,
+.game-layout-duo .dice-panel,
+.game-layout-duo .cat-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.game-layout-duo .dice-panel {
+  padding: 8px 6px;
+}
+
+.game-layout-duo .cat-panel {
+  padding: 8px 10px;
+}
+
+.game-layout-duo .dice-picker-cols {
+  flex: 1;
+  min-height: 0;
+}
+
+.game-layout-duo .dice-col .die-mini {
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 76px;
+  min-height: 28px;
+  max-height: none;
+}
+
+.game-layout-duo .category-list {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+  gap: 5px;
+}
+
+.game-layout-duo .category-btn {
+  min-height: 0;
+  font-size: 0.8rem;
+  padding: 6px 8px;
+}
+
+.game-layout-duo .category-btn .score-val {
+  font-size: 0.95rem;
+}
+
+.game-layout-duo .cat-btn-sub {
+  display: inline;
+  opacity: 0.55;
+  margin-left: 4px;
+  font-size: 0.85em;
+}
+
+.game-layout-duo .confirm-row .btn-primary {
+  padding: 10px 14px;
+  font-size: 0.95rem;
 }
 
 .panel {
@@ -342,7 +410,44 @@ button, .die-mini, .category-btn, .btn, input {
   color: var(--gold-light);
 }
 
-/* Dice picker */
+.player-total {
+  margin: 0 4px;
+  color: var(--gold-light);
+  font-size: 1.05em;
+}
+
+.player-progress {
+  opacity: 0.7;
+  font-size: 0.9em;
+}
+
+/* Dice picker — column layout (2-player) */
+.dice-picker-cols {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: stretch;
+  height: 100%;
+}
+
+.dice-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  max-width: 80px;
+}
+
+.dice-col-label {
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* Dice picker — row layout (3+ players) */
 .dice-picker {
   display: flex;
   flex-direction: column;
@@ -696,7 +801,11 @@ button, .die-mini, .category-btn, .btn, input {
     padding: 3px 5px 5px;
   }
 
-  .game-layout {
+  .app-game[data-players="2"] {
+    --die-mini: 42px;
+  }
+
+  .game-layout:not(.game-layout-duo) {
     grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
   }
 
@@ -708,6 +817,61 @@ button, .die-mini, .category-btn, .btn, input {
     min-height: 26px;
     font-size: 0.6rem;
   }
+}
+
+/* 2-player scoreboard — larger, fills height */
+.app-game[data-players="2"] .scoreboard-wrap {
+  padding: 8px 10px;
+}
+
+.app-game[data-players="2"] .player-tabs-scoreboard {
+  margin-bottom: 8px;
+}
+
+.app-game[data-players="2"] .player-tab {
+  flex: 1;
+  text-align: center;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.app-game[data-players="2"] .scoreboard {
+  font-size: 0.78rem;
+}
+
+.app-game[data-players="2"] .scoreboard th,
+.app-game[data-players="2"] .scoreboard td {
+  padding: 4px 10px;
+}
+
+.app-game[data-players="2"] .scoreboard .cat-label {
+  width: 68px;
+  font-size: 0.72rem;
+}
+
+.app-game[data-players="2"] .scoreboard .cat-label small {
+  display: block;
+  font-size: 0.62rem;
+  opacity: 0.7;
+}
+
+.app-game[data-players="2"] .scoreboard th {
+  font-size: 0.82rem;
+}
+
+.app-game[data-players="2"] .editable-name {
+  max-width: none;
+  font-size: 0.88rem;
+}
+
+.app-game[data-players="2"] .scoreboard .summary-row td {
+  font-size: 0.72rem;
+  padding: 5px 10px;
+}
+
+.app-game[data-players="2"] .scoreboard .summary-row:last-child td {
+  font-size: 0.95rem;
+  padding: 6px 10px;
 }
 
 /* 8 players — ultra-compact columns */
