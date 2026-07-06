@@ -170,10 +170,10 @@ button, .die-mini, .category-btn, .btn, input {
   align-items: stretch;
 }
 
-/* 2-player: scoreboard | dice | categories */
+/* 2-player: scoreboard (grow) | dice (fit) | categories (narrow) */
 .game-layout-duo {
-  grid-template-columns: minmax(210px, 23%) minmax(130px, 14%) minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: minmax(280px, 1fr) auto minmax(200px, 24%);
+  gap: 6px;
 }
 
 .game-layout-duo .scoreboard-wrap,
@@ -187,49 +187,58 @@ button, .die-mini, .category-btn, .btn, input {
 
 .game-layout-duo .dice-panel {
   padding: 8px 6px;
+  width: max-content;
+  max-width: max-content;
+  justify-self: start;
 }
 
-.game-layout-duo .cat-panel {
-  padding: 8px 10px;
+.game-layout-duo .scoreboard-wrap {
+  min-width: 0;
 }
 
 .game-layout-duo .dice-picker-cols {
-  flex: 1;
-  min-height: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-layout-duo .dice-col {
+  justify-content: center;
 }
 
 .game-layout-duo .dice-col .die-mini {
-  flex: 1 1 0;
-  width: 100%;
-  max-width: 76px;
-  min-height: 28px;
-  max-height: none;
+  flex: 0 0 auto;
+  width: var(--die-mini);
+  height: var(--die-mini);
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+
+.game-layout-duo .dice-col {
+  max-width: calc(var(--die-mini) + 10px);
 }
 
 .game-layout-duo .category-list {
   flex: 1;
   min-height: 0;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   grid-auto-rows: 1fr;
   align-content: stretch;
-  gap: 5px;
+  gap: 4px;
 }
 
 .game-layout-duo .category-btn {
   min-height: 0;
-  font-size: 0.8rem;
-  padding: 6px 8px;
+  font-size: 0.72rem;
+  padding: 4px 6px;
 }
 
 .game-layout-duo .category-btn .score-val {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
 }
 
 .game-layout-duo .cat-btn-sub {
-  display: inline;
-  opacity: 0.55;
-  margin-left: 4px;
-  font-size: 0.85em;
+  display: none;
 }
 
 .game-layout-duo .confirm-row .btn-primary {
@@ -426,8 +435,7 @@ button, .die-mini, .category-btn, .btn, input {
   display: flex;
   gap: 6px;
   justify-content: center;
-  align-items: stretch;
-  height: 100%;
+  align-items: center;
 }
 
 .dice-col {
@@ -437,7 +445,7 @@ button, .die-mini, .category-btn, .btn, input {
   align-items: center;
   gap: 4px;
   min-height: 0;
-  max-width: 80px;
+  max-width: 96px;
 }
 
 .dice-col-label {
@@ -478,6 +486,7 @@ button, .die-mini, .category-btn, .btn, input {
 .die-mini {
   width: var(--die-mini);
   height: var(--die-mini);
+  aspect-ratio: 1;
   flex-shrink: 0;
   border-radius: 7px;
   border: 2px solid rgba(255, 255, 255, 0.2);
@@ -802,7 +811,17 @@ button, .die-mini, .category-btn, .btn, input {
   }
 
   .app-game[data-players="2"] {
-    --die-mini: 42px;
+    --die-mini: 56px;
+  }
+
+  .game-layout-duo {
+    grid-template-columns: minmax(320px, 1fr) auto minmax(210px, 23%);
+  }
+
+  .game-layout-duo .dice-col .die-mini {
+    --die-mini: min(58px, calc((100dvh - 130px) / 6 - 5px));
+    width: var(--die-mini);
+    height: var(--die-mini);
   }
 
   .game-layout:not(.game-layout-duo) {
@@ -819,59 +838,68 @@ button, .die-mini, .category-btn, .btn, input {
   }
 }
 
-/* 2-player scoreboard — larger, fills height */
+/* 2-player scoreboard — larger, fills left space */
 .app-game[data-players="2"] .scoreboard-wrap {
-  padding: 8px 10px;
+  padding: 10px 12px;
 }
 
 .app-game[data-players="2"] .player-tabs-scoreboard {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .app-game[data-players="2"] .player-tab {
   flex: 1;
   text-align: center;
-  padding: 6px 10px;
-  font-size: 0.82rem;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+}
+
+.app-game[data-players="2"] .player-total {
+  font-size: 1.15em;
 }
 
 .app-game[data-players="2"] .scoreboard {
-  font-size: 0.78rem;
+  font-size: 0.92rem;
 }
 
 .app-game[data-players="2"] .scoreboard th,
 .app-game[data-players="2"] .scoreboard td {
-  padding: 4px 10px;
+  padding: 6px 14px;
 }
 
 .app-game[data-players="2"] .scoreboard .cat-label {
-  width: 68px;
-  font-size: 0.72rem;
+  width: 92px;
+  font-size: 0.85rem;
 }
 
 .app-game[data-players="2"] .scoreboard .cat-label small {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   opacity: 0.7;
 }
 
 .app-game[data-players="2"] .scoreboard th {
-  font-size: 0.82rem;
+  font-size: 1rem;
 }
 
 .app-game[data-players="2"] .editable-name {
   max-width: none;
-  font-size: 0.88rem;
+  font-size: 1rem;
+}
+
+.app-game[data-players="2"] .scoreboard .section-row td {
+  font-size: 0.8rem;
+  padding: 4px 10px;
 }
 
 .app-game[data-players="2"] .scoreboard .summary-row td {
-  font-size: 0.72rem;
-  padding: 5px 10px;
+  font-size: 0.82rem;
+  padding: 6px 14px;
 }
 
 .app-game[data-players="2"] .scoreboard .summary-row:last-child td {
-  font-size: 0.95rem;
-  padding: 6px 10px;
+  font-size: 1.1rem;
+  padding: 8px 14px;
 }
 
 /* 8 players — ultra-compact columns */
