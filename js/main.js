@@ -78,19 +78,46 @@ function renderPips(value) {
   return html;
 }
 
-function renderHeader() {
-  const muted = state.muted;
+function renderDicePicker() {
   return `
-    <header class="header">
+    <div class="dice-picker">
+      ${state.dice.map((current, rowIdx) => `
+        <div class="dice-pick-row">
+          <span class="dice-pick-label">${rowIdx + 1}</span>
+          <div class="dice-pick-options">
+            ${[1, 2, 3, 4, 5, 6].map((val) => `
+              <button type="button"
+                class="die-mini${current === val ? ' selected' : ''}"
+                data-die-idx="${rowIdx}"
+                data-die-val="${val}"
+                aria-label="${t(state.lang, 'dieRow').replace('{n}', rowIdx + 1)}: ${val}"
+                aria-pressed="${current === val}">
+                ${renderPips(val)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderHeader(compact = false) {
+  const muted = state.muted;
+  const turnLine = compact && state.players
+    ? `<span class="turn-chip turn-chip-header">${t(state.lang, 'suggestedTurn')}: ${escapeHtml(state.players[activePlayerIndex]?.name || '')} · ${t(state.lang, 'rounds')} ${Math.min(state.turnNumber || 1, 13)}/13</span>`
+    : '';
+  return `
+    <header class="header${compact ? ' header-compact' : ''}">
       <div class="brand">
-        <h1>${t(state.lang, 'title')} <span style="opacity:0.6;font-weight:400;font-size:0.75em">/ ${state.lang === 'zh' ? 'Yahtzee' : '快艇'}</span></h1>
-        <p>${t(state.lang, 'subtitle')}</p>
+        <h1>${t(state.lang, 'title')}<span class="brand-en"> / ${state.lang === 'zh' ? 'Yahtzee' : '快艇'}</span></h1>
+        ${compact ? turnLine : `<p>${t(state.lang, 'subtitle')}</p>`}
       </div>
       <div class="header-actions">
-        ${state.phase === 'playing' ? `<button class="btn" id="btn-undo" ${!(state.history?.length) ? 'disabled' : ''}>${t(state.lang, 'undo')}</button>` : ''}
-        ${state.phase === 'playing' ? `<button class="btn btn-danger" id="btn-new">${t(state.lang, 'newGame')}</button>` : ''}
-        <button class="btn btn-icon" id="btn-mute" title="${muted ? t(state.lang, 'unmute') : t(state.lang, 'mute')}">${muted ? '🔇' : '🔊'}</button>
-        <button class="btn" id="btn-lang">${t(state.lang, 'lang')}</button>
+        ${state.phase === 'playing' ? `<button class="btn btn-sm" id="btn-undo" ${!(state.history?.length) ? 'disabled' : ''}>${t(state.lang, 'undo')}</button>` : ''}
+        ${state.phase === 'playing' ? `<button class="btn btn-sm btn-danger" id="btn-new">${t(state.lang, 'newGame')}</button>` : ''}
+        <button class="btn btn-icon btn-sm" id="btn-mute" title="${muted ? t(state.lang, 'unmute') : t(state.lang, 'mute')}">${muted ? '🔇' : '🔊'}</button>
+        <button class="btn btn-sm" id="btn-lang">${t(state.lang, 'lang')}</button>
       </div>
     </header>
   `;
@@ -194,9 +221,12 @@ function renderScoreboard() {
 
   return `
     <div class="scoreboard-wrap panel">
-      <div class="meta-row">
-        <span>${t(state.lang, 'rounds')}: ${Math.min(state.turnNumber || 1, 13)}/13</span>
-        ${state.players.map((p) => `<span>${escapeHtml(p.name)}: ${filledCount(p)}/13 ${t(state.lang, 'filled')}</span>`).join('')}
+      <div class="player-tabs player-tabs-readonly player-tabs-scoreboard">
+        ${state.players.map((p, i) => `
+          <span class="player-tab ${i === activePlayerIndex ? 'active' : ''}">
+            ${escapeHtml(p.name)} ${filledCount(p)}/13
+          </span>
+        `).join('')}
       </div>
       <table class="scoreboard">
         <thead>
@@ -241,41 +271,30 @@ function renderPlayPanel() {
     const sub = state.lang === 'zh' ? b.en : b.zh;
 
     return `
-      <button class="${classes}" data-category="${item.category}">
-        <span>${badges}${label} <small style="opacity:0.65">${sub}</small></span>
+      <button type="button" class="${classes}" data-category="${item.category}">
+        <span class="cat-btn-label">${badges}${label}<small class="cat-btn-sub">${sub}</small></span>
         <span class="score-val">${item.score}</span>
       </button>
     `;
   }).join('');
 
   return `
-    <div class="panel">
-      <div class="turn-bar">
-        <span class="turn-chip">${t(state.lang, 'suggestedTurn')}: ${escapeHtml(player.name)}</span>
-      </div>
-      <div class="player-tabs player-tabs-readonly">
-        ${state.players.map((p, i) => `
-          <span class="player-tab ${i === activePlayerIndex ? 'active' : ''}">
-            ${escapeHtml(p.name)} (${filledCount(p)}/13)
-          </span>
-        `).join('')}
-      </div>
-
-      <p class="panel-title" style="margin-top:16px">${t(state.lang, 'enterDice')} — ${escapeHtml(player.name)}</p>
-      <div class="dice-row">
-        ${state.dice.map((v, i) => `
-          <button class="die" data-die="${i}" aria-label="Die ${i + 1}: ${v}">${renderPips(v)}</button>
-        `).join('')}
-      </div>
-
-      <p class="panel-title">${t(state.lang, 'pickCategory')}</p>
-      <div class="category-list">${categoryButtons || `<p style="color:var(--cream-dim)">—</p>`}</div>
-      ${joker ? `<p class="joker-hint">${t(state.lang, 'jokerHint')}</p>` : ''}
-
-      <div class="confirm-row">
-        <button class="btn btn-primary" id="btn-confirm" ${!state.selectedCategory ? 'disabled' : ''} style="flex:1">
-          ${t(state.lang, 'confirm')}
-        </button>
+    <div class="panel play-panel">
+      <div class="play-main">
+        <div class="play-dice-section">
+          <p class="panel-title panel-title-tight">${t(state.lang, 'enterDice')}</p>
+          ${renderDicePicker()}
+        </div>
+        <div class="play-cat-section">
+          <p class="panel-title panel-title-tight">${t(state.lang, 'pickCategory')}</p>
+          <div class="category-list">${categoryButtons || `<p class="empty-hint">—</p>`}</div>
+          ${joker ? `<p class="joker-hint">${t(state.lang, 'jokerHint')}</p>` : ''}
+          <div class="confirm-row">
+            <button type="button" class="btn btn-primary" id="btn-confirm" ${!state.selectedCategory ? 'disabled' : ''}>
+              ${t(state.lang, 'confirm')}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -337,10 +356,14 @@ function renderConfirmModal() {
 
 function render() {
   if (state.phase === 'setup') {
+    app.className = 'app app-setup';
+    delete app.dataset.players;
     app.innerHTML = renderSetup() + renderConfirmModal();
   } else {
+    app.className = 'app app-game';
+    app.dataset.players = String(state.players.length);
     const endOverlay = isGameComplete(state.players) ? renderEndGame() : '';
-    app.innerHTML = renderHeader() + `
+    app.innerHTML = renderHeader(true) + `
       <div class="game-layout">
         ${renderScoreboard()}
         ${renderPlayPanel()}
@@ -455,10 +478,11 @@ function bindEvents() {
     render();
   });
 
-  document.querySelectorAll('[data-die]').forEach((btn) => {
+  document.querySelectorAll('[data-die-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.die);
-      state.dice[idx] = (state.dice[idx] % 6) + 1;
+      const idx = Number(btn.dataset.dieIdx);
+      const val = Number(btn.dataset.dieVal);
+      state.dice[idx] = val;
       state.selectedCategory = null;
       if (!state.muted) sound.playDiceClick();
       persist();
@@ -539,5 +563,9 @@ if (state.activePlayerIndex !== undefined) {
 if (state.phase === 'playing' && !state.players) {
   state.phase = 'setup';
 }
+
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
 
 render();
