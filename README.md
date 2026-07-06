@@ -36,18 +36,37 @@ python -m http.server 8080
 - **优先适配平板横屏**
 - 手机竖屏可用，计分表可横向滑动
 
-## 以后部署到网上（可选）
+## GitHub Pages 部署
 
-有 GitHub 账号后，可将整个文件夹上传到仓库，开启 **GitHub Pages** 即可生成免费网址，聚会时扫码打开。
+网站发布目录为 **`docs/`**（含 `.nojekyll`，跳过 Jekyll 构建）。
+
+### 步骤
+
+1. 改完代码后同步到 `docs/`：
+   ```powershell
+   .\sync-docs.ps1
+   ```
+2. 提交并 push 到 GitHub
+3. 仓库 **Settings → Pages**：
+   - **推荐**：Source 选 **GitHub Actions**
+   - 或：Source 选 **Deploy from branch**，Branch 选 `main`，Folder 选 **`/docs`**
+
+### 若 build 报错 `No such file or directory ... /docs`
+
+说明仓库里缺少 `docs` 文件夹。按上面步骤同步并 push 即可。
+
+访问地址：`https://<你的用户名>.github.io/<仓库名>/`
 
 ## 文件结构
 
 ```
-index.html      入口
-css/app.css     样式（经典骰子桌游风）
+index.html      入口（本地开发）
+docs/           GitHub Pages 发布目录
+css/app.css     样式
 js/main.js      界面与交互
 js/scoring.js   计分与 Joker 规则
 js/i18n.js      中英文案
 js/storage.js   存档
 js/sound.js     音效
+sync-docs.ps1   同步根目录 → docs/
 ```
